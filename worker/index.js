@@ -53,7 +53,7 @@ export default {
     // Unlocked: serve the game files, never cached by shared caches.
     const res = await env.ASSETS.fetch(request);
     const out = new Response(res.body, res);
-    out.headers.set("Cache-Control", "private, max-age=3600");
+    out.headers.set("Cache-Control", /\.(html|js)$|\/$/.test(new URL(request.url).pathname) ? "private, no-cache" : "private, max-age=3600");
     out.headers.set("X-Robots-Tag", "noindex, nofollow");
     return out;
   },
