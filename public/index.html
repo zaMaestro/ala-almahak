@@ -608,7 +608,7 @@ input#t10in.heard{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.35
 <div id="bgfx"><i></i><i></i><i></i></div><div id="app"></div>
 <button id="sndpill" class="btn pri" data-a="unlock">🔊 اضغط هون لتشغيل الصوت</button>
 <canvas id="fx"></canvas>
-<script src="bank.js?v=2"></script>
+<script src="bank.js?v=4"></script>
 <script>
 "use strict";
 /* ================= utils ================= */
@@ -617,9 +617,9 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
 const asset=p=>(window.ASSETS&&window.ASSETS[p])||p;
-const EMPTYB={id:1,name:"السهرة 1",board:{cats:[]},buzzer:{sets:[]},acting:{rounds:[]},secret:{q:[]},top10:{lists:[]}};
+const EMPTYB={id:1,name:"السهرة 1",board:{cats:[]},buzzer:{sets:[]},acting:{rounds:[]},hum:{rounds:[]},secret:{q:[]},top10:{lists:[]}};
 const NIGHTS=(()=>{const b=window.BANK2;let n;if(!b)n=[EMPTYB];else if(Array.isArray(b.sahrat)&&b.sahrat.length)n=b.sahrat;else if(b.board)n=[Object.assign({id:1,name:"السهرة 1"},b)];else n=[EMPTYB];
- n.forEach(N=>{N.board=N.board||{cats:[]};N.board.cats=N.board.cats||[];N.buzzer=N.buzzer||{sets:[]};N.buzzer.sets=N.buzzer.sets||[];N.acting=N.acting||{rounds:[]};N.acting.rounds=N.acting.rounds||[];N.secret=N.secret||{q:[]};N.secret.q=N.secret.q||[];N.top10=N.top10||{lists:[]};N.top10.lists=N.top10.lists||[]});return n})();
+ n.forEach(N=>{N.board=N.board||{cats:[]};N.board.cats=N.board.cats||[];N.buzzer=N.buzzer||{sets:[]};N.buzzer.sets=N.buzzer.sets||[];N.acting=N.acting||{rounds:[]};N.acting.rounds=N.acting.rounds||[];N.hum=N.hum||{rounds:[]};N.hum.rounds=N.hum.rounds||[];N.secret=N.secret||{q:[]};N.secret.q=N.secret.q||[];N.top10=N.top10||{lists:[]};N.top10.lists=N.top10.lists||[]});return n})();
 let B=NIGHTS[0];
 function setNight(id){B=NIGHTS.find(n=>n.id==id)||NIGHTS[0];return B}
 function nightOf(n){return NIGHTS.find(x=>String(x.id)===String(n))||null}
@@ -727,8 +727,8 @@ function pattern(k,s,t){const st=s%16,bar=(s/16|0)%4;
 
 /* ================= state ================= */
 const KEY="mahak2-v1",VER=3;
-const RT={board:{n:"اللوح",ic:"🧩",th:"board"},buzzer:{n:"Buzzer",ic:"🔔",th:"buzzer"},acting:{n:"التمثيل",ic:"🎭",th:"acting"},secret:{n:"الجواب السرّي",ic:"🤫",th:"secret"},top10:{n:"العشرة الأوائل",ic:"🔟",th:"top10"}};
-function defCfg(){return{teams:[{name:"الصقور",logo:"🦅",members:[]},{name:"الأسود",logo:"🦁",members:[]}],rounds:[{type:"board",on:true,ncat:6,cats:[]},{type:"buzzer",on:true,n:8},{type:"acting",on:true,n:5},{type:"secret",on:true,n:10},{type:"top10",on:true,n:3}],voice:true,music:true,sfx:true,catchup:true,lang:"ar",themes:THK.slice(),v:3}}
+const RT={board:{n:"اللوح",ic:"🧩",th:"board"},buzzer:{n:"Buzzer",ic:"🔔",th:"buzzer"},acting:{n:"التمثيل",ic:"🎭",th:"acting"},hum:{n:"دندن واحزر",ic:"🎵",th:"acting"},mix:{n:"تمثيل ودندنة",ic:"🎭🎵",th:"acting"},secret:{n:"الجواب السرّي",ic:"🤫",th:"secret"},top10:{n:"العشرة الأوائل",ic:"🔟",th:"top10"}};
+function defCfg(){return{teams:[{name:"الصقور",logo:"🦅",members:[]},{name:"الأسود",logo:"🦁",members:[]}],rounds:[{type:"board",on:true,ncat:6,cats:[]},{type:"buzzer",on:true,n:8},{type:"acting",on:true,n:5},{type:"hum",on:true,n:5},{type:"mix",on:false,n:5},{type:"secret",on:true,n:10},{type:"top10",on:true,n:3}],voice:true,music:true,sfx:true,catchup:true,lang:"ar",themes:THK.slice(),v:3}}
 let S={stage:"setup",cfg:defCfg()};
 /* nights played (badge) */
 const PLAYKEY=KEY+"-played";
@@ -741,7 +741,7 @@ function playedSet(){if(!PLAYED){try{const a=JSON.parse(localStorage.getItem(PKE
 function markItem(id){const s=playedSet();if(s.has(id))return;s.add(id);try{localStorage.setItem(PKEY,JSON.stringify([...s]))}catch(e){}}
 const isPlayed=id=>playedSet().has(id);
 function resetPlayed(){PLAYED=new Set();try{localStorage.removeItem(PKEY);localStorage.removeItem(PLAYKEY);localStorage.removeItem(KEY+"-used")}catch(e){}}
-const LISTK={buzzer:"sets",acting:"rounds",secret:"q",top10:"lists"};
+const LISTK={buzzer:"sets",acting:"rounds",hum:"rounds",secret:"q",top10:"lists"};
 const refId=(type,ref)=>`${ref.n}:${type}:${ref.i}`;
 function getItem(type,ref){const N=ref&&nightOf(ref.n);const a=N&&N[type]&&N[type][LISTK[type]];return a?a[ref.i]:null}
 function catByKey(k){k=String(k);const i=k.indexOf(":");if(i<0)return null;const N=nightOf(k.slice(0,i));return N?N.board.cats.find(c=>c.id===k.slice(i+1))||null:null}
@@ -762,15 +762,18 @@ function pickDiverse(cands,n,opt={}){const night=S.cfg.night,sel=selThemes(),G=o
  while(out.length<n){const rest=cands.filter(c=>!c.u);if(!rest.length)break;const t=rest[0].tier;const same=rest.filter(c=>c.tier===t).sort((a,b)=>ord(a.th,b.th));take(same[0])}
  return out}
 function pickBoardCats(n){return pickDiverse(boardPool(),n,{cap:1}).map(c=>c.ref)}
-function pickActing(n,G){const lv=n>=5?[1,2,3,4,5]:n<=1?[3]:Array.from({length:n},(_,i)=>Math.round(1+i*4/(n-1)));const used=new Set(),all=pool("acting"),out=[];
+function pickActing(n,G,ty="acting"){const lv=n>=5?[1,2,3,4,5]:n<=1?[3]:Array.from({length:n},(_,i)=>Math.round(1+i*4/(n-1)));const used=new Set(),all=pool(ty),out=[];
  for(const L of lv){let c=all.filter(x=>!used.has(x.id)&&(x.item.level||1)===L);if(!c.length){const rest=all.filter(x=>!used.has(x.id));if(!rest.length)break;const d=Math.min(...rest.map(x=>Math.abs((x.item.level||1)-L)));c=rest.filter(x=>Math.abs((x.item.level||1)-L)===d)}const g=pickDiverse(c,1,{G})[0];if(g){used.add(g.id);out.push(g.ref)}}
- return out.sort((a,b)=>(getItem("acting",a).level||1)-(getItem("acting",b).level||1))}
-function nightLeft(N){let t=0,l=0;N.board.cats.forEach(c=>[0,1,2,3,4].forEach(r=>{t++;if(!isPlayed(`${N.id}:board:${c.id}:${r}`))l++}));for(const ty of ["buzzer","acting","secret","top10"])(N[ty][LISTK[ty]]||[]).forEach((_,i)=>{t++;if(!isPlayed(`${N.id}:${ty}:${i}`))l++});return{t,l}}
-function themeLeft(k){let n=0;boardPool().forEach(c=>{if(c.th===k&&!c.pc)n++});for(const ty of ["buzzer","acting","secret","top10"])pool(ty).forEach(c=>{if(c.th===k&&!c.pc)n++});return n}
+ return out.sort((a,b)=>(getItem(ty,a).level||1)-(getItem(ty,b).level||1))}
+/* mixed round: same 5 levels, alternating acting / humming */
+function pickMix(n,G){const a=pickActing(n,G,"acting").map(r=>({...r,ty:"acting"})),h=pickActing(n,G,"hum").map(r=>({...r,ty:"hum"})),o=Math.random()<.5?0:1,out=[];for(let i=0;i<Math.max(a.length,h.length);i++){const x=(i+o)%2?h[i]||a[i]:a[i]||h[i];if(x)out.push(x)}return out}
+function lty(){const p=cur();const l=p.levels&&p.levels[p.k];return l&&l.ty||p.type}
+function nightLeft(N){let t=0,l=0;N.board.cats.forEach(c=>[0,1,2,3,4].forEach(r=>{t++;if(!isPlayed(`${N.id}:board:${c.id}:${r}`))l++}));for(const ty of ["buzzer","acting","hum","secret","top10"])(N[ty][LISTK[ty]]||[]).forEach((_,i)=>{t++;if(!isPlayed(`${N.id}:${ty}:${i}`))l++});return{t,l}}
+function themeLeft(k){let n=0;boardPool().forEach(c=>{if(c.th===k&&!c.pc)n++});for(const ty of ["buzzer","acting","hum","secret","top10"])pool(ty).forEach(c=>{if(c.th===k&&!c.pc)n++});return n}
 function chooseNight(id){const c=S.cfg;if(!NIGHTS.some(n=>n.id==id))id=NIGHTS[0].id;if(c.night!=id){const br=c.rounds.find(r=>r.type==="board");if(br)br.cats=[]}c.night=id;setNight(id)}
 try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.cfg){const cf=Object.assign(defCfg(),JSON.parse(JSON.stringify(sv.cfg)));if(cf.night==null)cf.night=1;if(!cf.v||cf.v<3){cf.v=3;if(cf.lang==="ar-LB")cf.lang="ar";if(!Array.isArray(cf.themes))cf.themes=THK.slice()}
   const br=cf.rounds.find(r=>r.type==="board");if(br)br.cats=(br.cats||[]).map(k=>String(k).includes(":")?String(k):cf.night+":"+k);
-  ["board","buzzer","acting","secret","top10"].forEach(t=>{if(!cf.rounds.some(r=>r.type===t))cf.rounds.push(defCfg().rounds.find(r=>r.type===t))});
+  ["board","buzzer","acting","hum","mix","secret","top10"].forEach(t=>{if(!cf.rounds.some(r=>r.type===t)){const d=defCfg().rounds.find(r=>r.type===t),af={hum:"acting",mix:"hum"}[t],i=af?cf.rounds.findIndex(r=>r.type===af):-1;if(i>=0)cf.rounds.splice(i+1,0,d);else cf.rounds.push(d)}});
   S.cfg=cf;if(sv.ver===VER)S.saved=sv}}catch(e){}
 chooseNight(firstUnplayed());
 function save(){try{const c=Object.assign({},S);delete c.saved;delete c.modal;c.ver=VER;localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}}
@@ -796,7 +799,7 @@ function commentScore(before){const [a,b]=S.sc,gap=Math.abs(a-b);const leadB=Mat
 
 /* ================= timer ================= */
 let TMR=null;
-function startTimer(sec,onEnd,hurryKey="hurry"){stopTimer();S.tm={left:sec,max:sec,on:true};let said=false;TMR=setInterval(()=>{if(!S.tm.on)return;S.tm.left=Math.max(0,S.tm.left-.25);if(S.tm.left<=(S.stage==="acting"?10:5)&&Math.abs(S.tm.left-Math.round(S.tm.left))<.01&&S.tm.left>0)sfx("tick");if(!said&&S.tm.left<=Math.min(10,sec*.3)&&sec>=20){said=true;if(Math.random()<.5)say(hurryKey)}drawTimer();if(S.tm.left<=0){stopTimer();sfx("timeup");say("timeup");onEnd&&onEnd()}},250)}
+function startTimer(sec,onEnd,hurryKey="hurry"){stopTimer();S.tm={left:sec,max:sec,on:true};let said=false;TMR=setInterval(()=>{if(!S.tm.on)return;S.tm.left=Math.max(0,S.tm.left-.25);if(S.tm.left<=(["acting","hum","mix"].includes(S.stage)?10:5)&&Math.abs(S.tm.left-Math.round(S.tm.left))<.01&&S.tm.left>0)sfx("tick");if(!said&&S.tm.left<=Math.min(10,sec*.3)&&sec>=20){said=true;if(Math.random()<.5)say(hurryKey)}drawTimer();if(S.tm.left<=0){stopTimer();sfx("timeup");say("timeup");onEnd&&onEnd()}},250)}
 function stopTimer(){if(TMR)clearInterval(TMR);TMR=null;if(S.tm)S.tm.on=false}
 function timerHTML(){if(!S.tm)return"";const r=40,C=2*Math.PI*r,f=S.tm.left/S.tm.max;return`<div class="timer ${S.tm.left<=5?"low":""}" id="tmr"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle id="tmc" cx="50" cy="50" r="${r}" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><b id="tmn">${AR(Math.ceil(S.tm.left))}</b></div>`}
 function drawTimer(){const el=$("#tmr");if(!el){return}const r=40,C=2*Math.PI*r,f=S.tm.left/S.tm.max;$("#tmc").setAttribute("stroke-dashoffset",C*(1-f));$("#tmn").textContent=AR(Math.ceil(S.tm.left));el.classList.toggle("low",S.tm.left<=5)}
@@ -813,16 +816,16 @@ function scoreFx(){if(!S.sc||["setup","intro"].includes(S.stage)){DISP=S.sc?S.sc
  [0,1].forEach(i=>{const d=to[i]-LASTSC[i];if(!d||Math.abs(d)>400)return;const el=document.querySelector(".tm."+TL[i]);if(!el)return;const r=el.getBoundingClientRect();document.querySelectorAll(".ptspop."+TL[i]).forEach(x=>x.remove());const pp=document.createElement("div");pp.className="ptspop "+(d>0?"up":"down")+" "+TL[i];pp.textContent=(d>0?"+":"−")+AR(Math.abs(d));pp.style.left=(r.left+r.width/2)+"px";pp.style.top=(r.bottom+6)+"px";document.body.appendChild(pp);setTimeout(()=>pp.remove(),1600);el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")});
  LASTSC=to.slice();const from=DISP.slice();const t0=performance.now();cancelAnimationFrame(ANIM);(function step(t){const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);[0,1].forEach(i=>{DISP[i]=Math.round(from[i]+(to[i]-from[i])*e);const b=document.getElementById("sc"+i);if(b)b.textContent=AR(DISP[i])});if(k<1)ANIM=requestAnimationFrame(step);else DISP=to.slice()})(t0)}
 const app=$("#app");
-function bar(){if(S.stage==="setup")return"";const cuOn=S.sc&&S.stage!=="end"?cu():null;const r=S.plan&&S.plan[S.ri];const turn=S.turn;const tt=r&&r.type==="top10"&&r.t?r.t.team:turn;return`<div class="bar">${[0,1].map(i=>`<div class="tm ${TL[i]} ${tt===i&&r&&["board","acting","top10"].includes(r.type)&&S.stage===r.type?"on":""}"><div class="tmc"><span class="tnm">${tn(i)}${cuOn&&cuOn.trail===i?`<i class="cuf" title="مساعدة الفريق المتأخر شغّالة">🔥</i>`:""}</span><small class="mem">${T(i).members.length?esc(T(i).members.join(" · ")):"&nbsp;"}</small></div><b id="sc${i}">${AR(DISP[i])}</b></div>`).join("")}<div class="rlabel">${r&&S.stage!=="intro"&&S.stage!=="end"?`${RT[r.type].ic} الجولة ${AR(S.ri+1)}/${AR(S.plan.length)}<i class="sep"></i>${RT[r.type].n}`:"عَلَى المَحَكّ"}</div><button class="btn sm ${ADM?"pri":""}" data-a="adm" title="أدوات المقدّم">🛠️</button><button class="btn sm" data-a="menu">☰</button></div>`}
+function bar(){if(S.stage==="setup")return"";const cuOn=S.sc&&S.stage!=="end"?cu():null;const r=S.plan&&S.plan[S.ri];const turn=S.turn;const tt=r&&r.type==="top10"&&r.t?r.t.team:turn;return`<div class="bar">${[0,1].map(i=>`<div class="tm ${TL[i]} ${tt===i&&r&&["board","acting","hum","mix","top10"].includes(r.type)&&S.stage===r.type?"on":""}"><div class="tmc"><span class="tnm">${tn(i)}${cuOn&&cuOn.trail===i?`<i class="cuf" title="مساعدة الفريق المتأخر شغّالة">🔥</i>`:""}</span><small class="mem">${T(i).members.length?esc(T(i).members.join(" · ")):"&nbsp;"}</small></div><b id="sc${i}">${AR(DISP[i])}</b></div>`).join("")}<div class="rlabel">${r&&S.stage!=="intro"&&S.stage!=="end"?`${RT[r.type].ic} الجولة ${AR(S.ri+1)}/${AR(S.plan.length)}<i class="sep"></i>${RT[r.type].n}`:"عَلَى المَحَكّ"}</div><button class="btn sm ${ADM?"pri":""}" data-a="adm" title="أدوات المقدّم">🛠️</button><button class="btn sm" data-a="menu">☰</button></div>`}
 function render(){if(MIC.on&&S.stage!=="top10")micOff();if(ADM&&ADM!==S.stage+":"+S.ri)ADM=false;const ae=document.activeElement;const fid=ae&&ae.id&&ae.tagName==="INPUT"?ae.id:null;let fsel=null;try{fsel=fid?[ae.selectionStart,ae.selectionEnd]:null}catch(e){}
- const th=S.stage==="setup"||S.stage==="intro"?"":S.stage==="end"?"end":(S.plan&&S.plan[S.ri]?RT[S.plan[S.ri].type].th:"");document.body.className=th?"th-"+th:"";let h=bar();const f={setup:vSetup,intro:vIntro,rintro:vRintro,board:vBoard,buzzer:vBuzzer,acting:vActing,secret:vSecret,top10:vTop10,rend:vRend,end:vEnd}[S.stage];h+=f?f():"";if(ADM&&S.plan&&S.stage!=="setup")h+=adminHTML();if(S.modal)h+=S.modal();app.innerHTML=h;
+ const th=S.stage==="setup"||S.stage==="intro"?"":S.stage==="end"?"end":(S.plan&&S.plan[S.ri]?RT[S.plan[S.ri].type].th:"");document.body.className=th?"th-"+th:"";let h=bar();const f={setup:vSetup,intro:vIntro,rintro:vRintro,board:vBoard,buzzer:vBuzzer,acting:vActing,hum:vActing,mix:vActing,secret:vSecret,top10:vTop10,rend:vRend,end:vEnd}[S.stage];h+=f?f():"";if(ADM&&S.plan&&S.stage!=="setup")h+=adminHTML();if(S.modal)h+=S.modal();app.innerHTML=h;
  if(fid){const el=document.getElementById(fid);if(el){el.focus();try{fsel&&el.setSelectionRange(fsel[0],fsel[1])}catch(e){}}}
  if(S.stage==="setup"&&unlocked&&S.cfg.music)music("setup");
  afterRender();scoreFx()}
 let afterFns=[];function afterRender(){const f=afterFns;afterFns=[];f.forEach(x=>x());endTimerTick()}
 
 /* ================= setup ================= */
-const RDESC={board:"لوح الفئات: كل فريق بدوره بيختار سؤال (10–50 نقطة)",buzzer:"سؤال للكل، أول فريق بيكبس بيجاوب، والرابح بياخد 3 أسئلة مكافأة (سهل/متوسط/صعب)",acting:"5 مستويات من السهل للخارق، كل فريق بيمثّل كلمته",secret:"كل فريق بيقفّل جوابه بالسر والتاني مسكّر عيونه، وبعدين منكشف",top10:"قائمة من 10 بالدور، 3 قلوب لكل فريق، والخانات الأخيرة أغلى"};
+const RDESC={mix:"مستوى تمثيل ومستوى دندنة بالتناوب، بدل الجولتين",hum:"واحد من الفريق بيدندن اللحن بلا كلمات، وفريقه بيحزر اسم الأغنية",board:"لوح الفئات: كل فريق بدوره بيختار سؤال (10–50 نقطة)",buzzer:"سؤال للكل، أول فريق بيكبس بيجاوب، والرابح بياخد 3 أسئلة مكافأة (سهل/متوسط/صعب)",acting:"5 مستويات من السهل للخارق، كل فريق بيمثّل كلمته",secret:"كل فريق بيقفّل جوابه بالسر والتاني مسكّر عيونه، وبعدين منكشف",top10:"قائمة من 10 بالدور، 3 قلوب لكل فريق، والخانات الأخيرة أغلى"};
 function vSetup(){setNight(S.cfg.night);const c=S.cfg,sel=selThemes();const br=c.rounds.find(r=>r.type==="board");br.cats=br.cats.filter(k=>catByKey(k));const pl=played();
  const chip=(key,k,N)=>{const n=catNight(key),pc=catPlayedN(n,k.id),th=themeOf(k,k.id);return`<span class="chip ${br.cats.includes(key)?"on":""} ${sel.includes(th)?"":"dim"}" data-a="cat" data-id="${esc(key)}" title="${esc(thName(th)[1])}">${k.emoji||""} ${esc(k.n)}${N?` <i class="nb">س${AR(N.id)}</i>`:""}${pc?` <i class="pcn">✓${AR(pc)}/5</i>`:""}</span>`};
  const others=NIGHTS.filter(N=>N.id!=B.id).flatMap(N=>N.board.cats.map(k=>({key:N.id+":"+k.id,k,N}))).filter(x=>br.cats.includes(x.key)||(!catPlayedN(x.N.id,x.k.id)&&sel.includes(themeOf(x.k,x.k.id))));
@@ -842,14 +845,14 @@ function vSetup(){setNight(S.cfg.night);const c=S.cfg,sel=selThemes();const br=c
 function rset(r,i){const sel=(k,opts)=>`<select data-in="rset" data-i="${i}" data-k="${k}">${opts.map(o=>`<option value="${o}" ${r[k]==o?"selected":""}>${AR(o)}</option>`).join("")}</select>`;
  if(r.type==="board")return`<span class="mut small">فئات</span>${sel("ncat",[4,5,6,7,8])}`;
  if(r.type==="buzzer")return`<span class="mut small">أسئلة</span>${sel("n",[4,6,8,10,12])}`;
- if(r.type==="acting")return`<span class="mut small">مستويات</span>${sel("n",[3,4,5])}`;
+ if(["acting","hum","mix"].includes(r.type))return`<span class="mut small">مستويات</span>${sel("n",[3,4,5])}`;
  if(r.type==="secret")return`<span class="mut small">أسئلة</span>${sel("n",[5,6,8,10,12])}`;
  if(r.type==="top10")return`<span class="mut small">قوائم</span>${sel("n",[1,2,3,4,5])}`;return""}
 function buildPlan(){const plan=[];const G={};
  for(const r of rounds()){const p={type:r.type};
   if(r.type==="board"){let ids=(r.cats||[]).filter(k=>catByKey(k));if(!ids.length)ids=pickBoardCats(r.ncat||6);if(!ids.length)continue;p.cats=ids;p.used={};p.picks=[[0,0,0,0,0],[0,0,0,0,0]];ids.forEach(k=>{const th=themeOf(catByKey(k),catByKey(k).id);G[th]=(G[th]||0)+1})}
   if(r.type==="buzzer"){p.sets=pickDiverse(pool("buzzer"),r.n||8,{G}).map(c=>c.ref);if(!p.sets.length)continue;p.k=0;p.streak={t:-1,n:0}}
-  if(r.type==="acting"){p.levels=pickActing(r.n||5,G);if(!p.levels.length)continue;p.k=0}
+  if(["acting","hum","mix"].includes(r.type)){p.levels=r.type==="mix"?pickMix(r.n||5,G):pickActing(r.n||5,G,r.type);if(!p.levels.length)continue;p.k=0}
   if(r.type==="secret"){p.qs=pickDiverse(pool("secret"),r.n||10,{G}).sort((a,b)=>((a.item.lvl||5)-(b.item.lvl||5))).map(c=>c.ref);if(!p.qs.length)continue;p.k=0}
   if(r.type==="top10"){p.lists=pickDiverse(pool("top10"),r.n||3,{G}).map(c=>c.ref);if(!p.lists.length)continue;p.k=0}
   plan.push(p)}
@@ -862,7 +865,7 @@ function vIntro(){const st=S.intro||0;return`<div class="stage">${st===0?`<div c
 function teamCard(i,an){const t=T(i);return`<div class="teamcard ${TL[i]} ${an}"><div class="h1" style="color:var(--${TL[i]})">${tn(i)}</div><div class="members">${t.members.map((m,k)=>`<span style="animation-delay:${.6+k*.18}s">${esc(m)}</span>`).join("")}</div></div>`}
 
 /* ================= round intro / end ================= */
-const RRULES={board:["كل فريق بدوره بيختار فئة وقيمة (10 لـ50 نقطة).","🔓 الفريق المتأخر أو المتعادل بيختار أي سؤال بدّه، حتى الـ40 والـ50 من أول اللعبة، لحتى يلحّق حاله!","🔒 الفريق المتقدّم بس: الـ40 والـ50 مقفولين لحد ما يخلص نص الأسئلة الصغار، وما بياخد من قيمة أكتر من الفريق التاني.","💡 التلميح بيقسم النقاط على اتنين."],
+const RRULES={mix:["5 مستويات من الأسهل للخارق: واحد تمثيل وواحد دندنة بالتناوب.","🎭 تمثيل: بلا حكي ولا صوت.","🎵 دندنة: لحن بس، ممنوع أي كلمة أو إشارة.","النقاط على قد الصعوبة: 20 لـ100."],hum:["5 مستويات من الأسهل للخارق.","واحد من الفريق بيشوف اسم الأغنية وبيدندن لحنها، وفريقه بيحزر.","ممنوع أي كلمة أو إشارة: دندنة أو «لالا» أو صفير بس.","النقاط على قد الصعوبة: 20 لـ100."],board:["كل فريق بدوره بيختار فئة وقيمة (10 لـ50 نقطة).","🔓 الفريق المتأخر أو المتعادل بيختار أي سؤال بدّه، حتى الـ40 والـ50 من أول اللعبة، لحتى يلحّق حاله!","🔒 الفريق المتقدّم بس: الـ40 والـ50 مقفولين لحد ما يخلص نص الأسئلة الصغار، وما بياخد من قيمة أكتر من الفريق التاني.","💡 التلميح بيقسم النقاط على اتنين."],
  buzzer:["السؤال للكل: أول فريق بيصرّخ «بزز!» بيجاوب فورًا.","✅ صح = +20 ومكافأة 3 أسئلة: سهل +10، متوسط +20، صعب +30 — بتجاوبوا الثلاثة، بس كل غلطة بتنقّص 5 من الجاية.","🗣️ بعد ما يجاوب الفريق اللي كبس، الفريق التاني فيه يقول جواب تاني قبل ما ينكشف الجواب.","❌ إذا الفريق اللي كبس غلط = −10، وإذا جواب التاني صح بياخد +10.","🏴‍☠️ بأسئلة المكافأة كمان: إذا غلطوا وجواب التاني صح، بيسرقها بنص قيمتها.","إذا فريق ربح 3 ورا بعض، السؤال اللي بعده للتاني لحاله."],
  acting:["5 مستويات، كل مستوى موضوع، من السهل للخارق.","كل فريق بيمثّل كلمته، بلا حكي ولا صوت.","⚠️ انتبهوا: بعض المستويات إلها قاعدة خاصة!","النقاط على قد الصعوبة: 20 لـ100."],
  secret:["سؤال واحد و4 خيارات، وكل فريق بيختار بدوره.","لما فريق عم يختار، التاني بيسكّر عيونه 🙈 — وبعدين بيقفّل جوابه 🔒.","بعد ما الفريقين يقفّلوا: 3… 2… 1… منكشف سوا!","النقاط بتكبر مع كل سؤال."],
@@ -951,25 +954,25 @@ function bzBres(ok){const b=cur().b,Q=bqs(bset()),x=Q[b.bi];stopTimer();const v=
 function bzNext(){const p=cur();if(p.k>=p.sets.length-1)return endRound();p.k++;let excl=null;if(p.streak.n>=3){excl=1-p.streak.t;p.streak={t:-1,n:0}}p.b={stage:"ready",excl};if(Math.random()<1/6)say("joke",300);save();render()}
 
 /* ================= ACTING ================= */
-function alevel(){const p=cur();return getItem("acting",p.levels[p.k])}
+function alevel(){const p=cur();return getItem(lty(),p.levels[p.k])}
 function apts(){const lv=alevel();return(lv.level||1)*20}
 function asec(){const lv=alevel();return +lv.sec>0?+lv.sec:((lv.level||1)>=4?90:70)}
 function vActing(){const p=cur(),lv=alevel(),a=p.a;const diff=["","سهل","متوسط","صعب","صعب جدًا","خارق 🔥"][lv.level]||"";
- const w=lv.words[a.wi[a.team]]||lv.words[0];
- const info=`<span class="chipi">🎭 مستوى ${AR(lv.level)} من 5</span>`;
- const card=(inner)=>`<div class="qframe center act"><div class="lvl">${[1,2,3,4,5].map(i=>`<i class="${i<=lv.level?"on":""}"></i>`).join("")}<b>${diff}</b></div><div class="atopic">${esc(lv.emoji||"🎭")} ${esc(lv.topic)}</div>${lv.rule?`<div class="arule">⚠️ ${esc(lv.rule)}</div>`:""}<div class="ameta"><span>${AR(apts())} نقطة</span><span>⏱️ ${AR(asec())} ثانية</span></div>${inner||""}</div>`;
- const wordBox=`<div class="wordbox ${a.hide?"hid":""}">${a.hide?"🙈 الكلمة مخبّاية":esc(w.w)}</div>`;
- if(a.stage==="topic")return qscreen({badge:qbadge(a.team,"🎭 دورهم"),info,main:card(),bot:`<button class="btn pri big" data-a="acTurn">🎭 يلا</button>`});
- if(a.stage==="word")return qscreen({badge:qbadge(a.team,"مين بيمثّل؟"),info,main:card(wordBox+`<p class="mut small">الممثّل بس يطّلع عالكلمة، والباقي يسكّروا عيونهم</p>`),
-  bot:`<button class="btn big" data-a="acHide">${a.hide?"👁️ اكشف الكلمة":"🙈 خبّي الكلمة"}</button>${!a.spareUsed&&lv.words.length>2?`<button class="btn sm ghost" data-a="acSpare">🔄 كلمة تانية</button>`:""}<button class="btn pri big" data-a="acGo">▶️ ابدأ التمثيل</button>`});
- if(a.stage==="play")return qscreen({badge:qbadge(a.team,"🎭 عم يمثّلوا"),info,main:card(`<div class="atimer">${timerHTML()}</div>`),
+ const w=lv.words[a.wi[a.team]]||lv.words[0],H=lty()==="hum",IC=H?"🎵":"🎭";
+ const info=`<span class="chipi">${IC} ${p.type==="mix"?(H?"دندنة · ":"تمثيل · "):""}مستوى ${AR(lv.level)} من 5</span>`;
+ const card=(inner)=>`<div class="qframe center act"><div class="lvl">${[1,2,3,4,5].map(i=>`<i class="${i<=lv.level?"on":""}"></i>`).join("")}<b>${diff}</b></div><div class="atopic">${esc(lv.emoji||IC)} ${esc(lv.topic)}</div>${lv.rule?`<div class="arule">⚠️ ${esc(lv.rule)}</div>`:""}<div class="ameta"><span>${AR(apts())} نقطة</span><span>⏱️ ${AR(asec())} ثانية</span></div>${inner||""}</div>`;
+ const wordBox=`<div class="wordbox ${a.hide?"hid":""}">${a.hide?(H?"🙈 الأغنية مخبّاية":"🙈 الكلمة مخبّاية"):esc(w.w)}</div>`;
+ if(a.stage==="topic")return qscreen({badge:qbadge(a.team,IC+" دورهم"),info,main:card(),bot:`<button class="btn pri big" data-a="acTurn">${IC} يلا</button>`});
+ if(a.stage==="word")return qscreen({badge:qbadge(a.team,H?"مين بيدندن؟":"مين بيمثّل؟"),info,main:card(wordBox+`<p class="mut small">${H?"اللي بيدندن بس يطّلع":"الممثّل بس يطّلع عالكلمة"}، والباقي يسكّروا عيونهم</p>`),
+  bot:`<button class="btn big" data-a="acHide">${a.hide?(H?"👁️ اكشف الأغنية":"👁️ اكشف الكلمة"):(H?"🙈 خبّي الأغنية":"🙈 خبّي الكلمة")}</button>${!a.spareUsed&&lv.words.length>2?`<button class="btn sm ghost" data-a="acSpare">🔄 ${H?"أغنية":"كلمة"} تانية</button>`:""}<button class="btn pri big" data-a="acGo">▶️ ابدأ ${H?"الدندنة":"التمثيل"}</button>`});
+ if(a.stage==="play")return qscreen({badge:qbadge(a.team,H?"🎵 عم يدندنوا":"🎭 عم يمثّلوا"),info,main:card(`<div class="atimer">${timerHTML()}</div>`),
   bot:`<button class="btn ok big" data-a="acRes" data-ok="1">✅ انحزرت</button><button class="btn no big" data-a="acRes" data-ok="0">❌ ما انحزرت</button><button class="btn" data-a="tpause">${S.tm&&S.tm.on?"⏸️":"▶️"}</button><button class="btn sm ghost" data-a="acHide">${a.hide?"👁️":"🙈"}</button>${a.hide?"":`<span class="wordmini">${esc(w.w)}</span>`}`});
- if(a.stage==="res")return qscreen({badge:qbadge(a.team),info,main:`<div class="qframe center act"><div class="art pop">${esc(w.art||"🎭")}</div><div class="ans pop">${esc(w.w)}</div><div class="h1" style="font-size:1.8em;color:${a.ok?"#7dffb0":"#ff9aa8"}">${a.ok?"+"+AR(apts())+" نقطة 🎉":"ولا نقطة 😅"}</div></div>`,
+ if(a.stage==="res")return qscreen({badge:qbadge(a.team),info,main:`<div class="qframe center act"><div class="art pop">${esc(w.art||IC)}</div><div class="ans pop">${esc(w.w)}</div><div class="h1" style="font-size:1.8em;color:${a.ok?"#7dffb0":"#ff9aa8"}">${a.ok?"+"+AR(apts())+" نقطة 🎉":"ولا نقطة 😅"}</div></div>`,
   bot:`<button class="btn pri big" data-a="acNext">${a.done[1-a.team]?(p.k<p.levels.length-1?"⬆️ المستوى اللي بعده":"🏁 خلصت الجولة"):"➡️ دور الفريق التاني"}</button>`});
  return""}
-function acInit(){const p=cur();const first=p.k%2===0?p.first:1-p.first;markItem(refId("acting",p.levels[p.k]));p.a={stage:"topic",team:first,wi:[0,1],spareUsed:false,done:[false,false],hide:false}}
-function acGo(){const a=cur().a;a.stage="play";a.hide=true;say("actStart");startTimer(asec()+cuSec(a.team,15,0),()=>{if(cur().a.stage==="play")acRes(false)},"actHurry");music("think-acting");render()}
-function acRes(ok){const p=cur(),a=p.a,lv=alevel();stopTimer();music("acting");a.stage="res";a.ok=!!ok;a.done[a.team]=true;const w=lv.words[a.wi[a.team]]||lv.words[0];ev({k:"act",team:a.team,ok:!!ok,v:apts(),lvl:lv.level,q:w.w,topic:lv.topic});if(ok){addScore(a.team,apts(),"acting");sfx("ok",lv.level<=2?"s":lv.level===3?"m":"l");say("actOk")}else{sfx("bad",lv.level<=1);say(Math.random()<.5?"actFail":"bad")}render()}
+function acInit(){const p=cur();const first=p.k%2===0?p.first:1-p.first;markItem(refId(lty(),p.levels[p.k]));p.a={stage:"topic",team:first,wi:[0,1],spareUsed:false,done:[false,false],hide:false}}
+function acGo(){const a=cur().a;a.stage="play";a.hide=true;if(lty()!=="hum")say("actStart");startTimer(asec()+cuSec(a.team,15,0),()=>{if(cur().a.stage==="play")acRes(false)},lty()==="hum"?"hurry":"actHurry");music("think-acting");render()}
+function acRes(ok){const p=cur(),a=p.a,lv=alevel();stopTimer();music("acting");a.stage="res";a.ok=!!ok;a.done[a.team]=true;const w=lv.words[a.wi[a.team]]||lv.words[0];ev({k:lty()==="hum"?"hum":"act",team:a.team,ok:!!ok,v:apts(),lvl:lv.level,q:w.w,topic:lv.topic});if(ok){addScore(a.team,apts(),"acting");sfx("ok",lv.level<=2?"s":lv.level===3?"m":"l");say("actOk")}else{sfx("bad",lv.level<=1);say(Math.random()<.5?"actFail":"bad")}render()}
 function acNext(){const p=cur(),a=p.a;if(!a.done[1-a.team]){a.team=1-a.team;a.stage="word";a.hide=true;render();return}if(p.k>=p.levels.length-1)return endRound();p.k++;acInit();save();render()}
 
 /* ================= SECRET (sequential hidden lock) ================= */
@@ -1097,13 +1100,13 @@ function endTimerTick(){clearTimeout(SLT);SLT=null;if(S.stage==="end"&&S.endv&&!
 function slGo(d){const e=S.endv;const n=endSlides().length;const i=e.i+d;if(i>=n)return goWin();e.i=Math.max(0,i);e.dir=d;save();render()}
 function goWin(){const e=S.endv;e.win=true;e.songDone=false;stopCheer();music("celebrate");sfx("hit");sfx("cheer","l");confetti();setTimeout(()=>{if(S.stage==="end")confetti()},5000);say("endWin",900);setTimeout(()=>say("endLose"),7000);setTimeout(()=>say("endBye"),12000);save();render()}
 function endStats(){const E=(S.ev||[]).filter(x=>typeof x.ok==="boolean");const per=[0,1].map(t=>{const e=E.filter(x=>x.team===t);const ok=e.filter(x=>x.ok).length;let best=0,c=0;e.forEach(x=>{if(x.ok){c++;best=Math.max(best,c)}else c=0});return{n:e.length,ok,pct:e.length?Math.round(ok*100/e.length):0,streak:best}});
- const dd=x=>x.d!=null?+x.d:x.k==="secret"?30+(x.lvl||1)*6:x.k==="bonus"?[0,40,60,75][x.lvl||1]:x.k==="buzz"?55:x.k==="act"?20+(x.lvl||1)*12:x.k==="t10"?30+(x.i||0)*5:0;
+ const dd=x=>x.d!=null?+x.d:x.k==="secret"?30+(x.lvl||1)*6:x.k==="bonus"?[0,40,60,75][x.lvl||1]:x.k==="buzz"?55:(x.k==="act"||x.k==="hum")?20+(x.lvl||1)*12:x.k==="t10"?30+(x.i||0)*5:0;
  const hard=E.filter(x=>x.ok&&x.q&&x.a&&["board","buzz","bonus","secret","steal"].includes(x.k)).sort((a,b)=>dd(b)-dd(a)||b.v-a.v)[0]||null;
  let fail=E.filter(x=>!x.ok&&x.k==="board"&&x.v>=40).sort((a,b)=>b.v-a.v||(b.d||0)-(a.d||0))[0];let failBoth=null;
  if(!fail){const sc=E.filter(x=>x.k==="secret");const byQ={};sc.forEach(x=>{const k=x.ri+":"+x.qi;(byQ[k]=byQ[k]||[]).push(x)});failBoth=Object.values(byQ).filter(a=>a.length===2&&a.every(x=>!x.ok)).sort((a,b)=>(b[0].lvl||0)-(a[0].lvl||0))[0]||null;if(!failBoth)fail=E.filter(x=>!x.ok&&x.k==="bonus").sort((a,b)=>b.lvl-a.lvl)[0]||E.filter(x=>!x.ok&&x.k==="board").sort((a,b)=>b.v-a.v)[0]||null}
  const funny=shuffle((S.funny||[]).filter(f=>f.x&&f.x.length<40)).slice(0,6);
  const buzz=[0,1].map(t=>E.filter(x=>x.k==="buzz"&&x.team===t&&x.ok).length);
- const act=[0,1].map(t=>E.filter(x=>x.k==="act"&&x.team===t&&x.ok).map(x=>x.lvl).sort((a,b)=>a-b));
+ const act=[0,1].map(t=>E.filter(x=>(x.k==="act"||x.k==="hum")&&x.team===t&&x.ok).map(x=>x.lvl).sort((a,b)=>a-b));
  let a=0,b=0,md=[0,0],cb=null,changes=0,lastLead=0;(S.log||[]).forEach(l=>{if(l.team===0)a+=l.d;else b+=l.d;const diff=a-b;const ld=Math.sign(diff);if(ld&&lastLead&&ld!==lastLead)changes++;if(ld)lastLead=ld;if(diff<0)md[0]=Math.max(md[0],-diff);if(diff>0)md[1]=Math.max(md[1],diff);if(diff>=0&&md[0]>0){if(diff>0&&(!cb||md[0]>cb.d))cb={team:0,d:md[0],ri:l.ri};if(diff>0)md[0]=0}if(diff<=0&&md[1]>0){if(diff<0&&(!cb||md[1]>cb.d))cb={team:1,d:md[1],ri:l.ri};if(diff<0)md[1]=0}});
  const cup=[0,1].map(t=>(S.log||[]).filter(l=>l.why==="catchup"&&l.team===t&&l.d>0).reduce((s,l)=>s+l.d,0));
  return{per,hard,fail,failBoth,funny,buzz,act,cb,changes,dd,cup}}
@@ -1116,7 +1119,7 @@ function endSlides(){const st=endStats(),sl=[];const [sa,sb]=S.sc;
  if(st.fail||st.failBoth){const x=st.fail;sl.push({ic:"🙈",t:"أكبر سقطة",h:x?`<div class="qcard fail">${tb(x.team)} <span class="mut">ضيّعوا ${AR(x.v)} نقطة على:</span><div class="qq">${esc(x.q)}</div><div class="ans">الجواب كان: ${esc(x.a||"")}</div><div class="joke">😅 بتصير بأحسن العائلات!</div></div>`:`<div class="qcard fail"><span class="mut">الفريقين غلطوا سوا بالجواب السرّي 🤦</span><div class="qq">${esc(st.failBoth[0].q)}</div><div class="ans">الجواب كان: ${esc(st.failBoth[0].a||"")}</div><div class="joke">😂 اتفقوا عالغلط!</div></div>`})}
  if(st.funny.length)sl.push({ic:"😂",t:"أطرف الأجوبة الغلط",h:`<div class="funny">${st.funny.map((f,k)=>`<div class="fq ${TL[f.team]}" style="animation-delay:${.2+k*.25}s"><b>«${esc(f.x)}»</b><span>${tn(f.team)} · ${esc(f.list)}</span></div>`).join("")}</div>`});
  if(S.plan.some(p=>p.type==="buzzer")){const w=st.buzz[0]===st.buzz[1]?-1:st.buzz[0]>st.buzz[1]?0:1;sl.push({ic:"🔔",t:"ملوك البزر",h:`<div class="duo">${[0,1].map(t=>`<div class="dcard ${TL[t]} ${w===t?"crown":""}">${w===t?'<div class="cr">👑</div>':""}${tb(t)}<div class="bigN">${AR(st.buzz[t])}</div><div>بزر صح</div></div>`).join("")}</div>`})}
- if(S.plan.some(p=>p.type==="acting"))sl.push({ic:"🎭",t:"نجوم التمثيل",h:`<div class="duo">${[0,1].map(t=>`<div class="dcard ${TL[t]}">${tb(t)}<div class="bigN">${AR(st.act[t].length)}</div><div>مستويات انحزرت</div><div class="lvls">${[1,2,3,4,5].map(l=>`<i class="${st.act[t].includes(l)?"on":""}">${AR(l)}</i>`).join("")}</div></div>`).join("")}</div>`});
+ if(S.plan.some(p=>["acting","hum","mix"].includes(p.type)))sl.push({ic:"🎭",t:S.plan.some(p=>p.type!=="acting"&&["hum","mix"].includes(p.type))?(S.plan.some(p=>p.type==="acting"||p.type==="mix")?"نجوم التمثيل والدندنة":"نجوم الدندنة"):"نجوم التمثيل",h:`<div class="duo">${[0,1].map(t=>`<div class="dcard ${TL[t]}">${tb(t)}<div class="bigN">${AR(st.act[t].length)}</div><div>مستويات انحزرت</div><div class="lvls">${[1,2,3,4,5].map(l=>`<i class="${st.act[t].includes(l)?"on":""}">${AR(l)}</i>`).join("")}</div></div>`).join("")}</div>`});
  sl.push({ic:"🔄",t:"أكبر رجعة",h:st.cb?`<div class="qcard">${tb(st.cb.team)}<div class="qq">كانوا ورا بـ <span class="bigN">${AR(st.cb.d)}</span> نقطة… ورجعوا تقدّموا! 💪</div><div class="mut">بجولة ${RT[S.plan[st.cb.ri]?S.plan[st.cb.ri].type:"board"].n} · الصدارة تبدّلت ${AR(st.changes)} مرّات</div>${st.cup[st.cb.team]?`<div class="mut small">🔥 منها ${AR(st.cup[st.cb.team])} نقطة «مساعدة الفريق المتأخر»</div>`:""}</div>`:`<div class="qcard"><div class="qq">${sa===sb?"ماشيين راس براس طول السهرة 🤝":`${tn(sa>sb?0:1)} مسكوا الصدارة وما تركوها 🏃`}</div><div class="mut">الصدارة تبدّلت ${AR(st.changes)} مرّات</div></div>`});
  return sl}
 const DANCERS=`<div class="dancers" aria-hidden="true">
@@ -1142,7 +1145,7 @@ function adminHTML(){const p=cur(),st=S.stage;const sec=(t,b)=>b?`<div class="as
   if(b.stage==="answer"||b.stage==="rebound")ctx+=B("bzRes","✅ صح (بلا كشف)",'data-ok="1"')+B("bzRes","❌ غلط (بلا كشف)",'data-ok="0"');
   if(b.stage==="bonus")ctx+=B("bzBres","✅ صح (بلا كشف)",'data-ok="1"')+B("bzBres","❌ غلط (بلا كشف)",'data-ok="0"');
   if(b.stage==="steal")ctx+=B("bzSteal","✅ سرقوها (بلا كشف)",'data-ok="1"')+B("bzSteal","❌ لا (بلا كشف)",'data-ok="0"')}
- if(st==="acting"&&p&&p.a){const a=p.a;if(a.stage==="topic"||a.stage==="word")ctx+=B("acSwap","🔁 بدّل الفريق");if(a.stage==="word")ctx+=B("acRes","✅ انحزرت",'data-ok="1"')+B("acRes","❌ ما انحزرت",'data-ok="0"')}
+ if(["acting","hum","mix"].includes(st)&&p&&p.a){const a=p.a;if(a.stage==="topic"||a.stage==="word")ctx+=B("acSwap","🔁 بدّل الفريق");if(a.stage==="word")ctx+=B("acRes","✅ انحزرت",'data-ok="1"')+B("acRes","❌ ما انحزرت",'data-ok="0"')}
  if(st==="top10"&&p&&p.t&&!p.t.done){const t=p.t;ctx+=B("t10Turn","🔁 بدّل الدور")+B("t10Pass","🏳️ انسحاب")+B("t10No","❌ غلط (−❤️)")+B("t10Force","✅ اقبل المكتوب صح")+(t.g===0?B("t10Swap","🔄 بدّل القائمة"):"")}
  const hearts=st==="top10"&&p&&p.t?[0,1].map(i=>`<div class="arow"><span>${esc(tlogo(i))} ${esc(T(i).name)} ${AR(p.t.hearts[i])}❤️</span>${B("t10Heart","−❤️",`data-t="${i}" data-d="-1"`)}${B("t10Heart","+❤️",`data-t="${i}" data-d="1"`)}</div>`).join(""):"";
  const score=[0,1].map(i=>`<div class="arow"><span>${esc(tlogo(i))} ${esc(T(i).name)} <b>${AR(S.sc[i])}</b></span>${[-10,-5,5,10].map(v=>B("sadd",(v>0?"+":"")+AR(v),`data-t="${i}" data-v="${v}"`)).join("")}</div>`).join("");
@@ -1154,7 +1157,7 @@ function t10Force(){const t=cur().t,L=tl();if(!t||t.done)return;const inp=$("#t1
 function startGame(){setNight(S.cfg.night);S.plan=buildPlan();if(!S.plan.length)return;markPlayed(S.cfg.night);S.sc=[0,0];S.rsc=S.plan.map(()=>[0,0]);S.log=[];S.ev=[];S.funny=[];S.endv=null;S.ri=0;S.turn=0;S.streak=[0,0];S.stage="intro";S.intro=0;S.saved=null;music("intro");sfx("riser",6);setTimeout(()=>{sting();say("intro",600)},6000);save();render()}
 function sting(){if(hasM("intro-sting")&&AC&&S.cfg.sfx){loadBuf("music/intro-sting.mp3").then(b=>{if(!b||!playCut("music/intro-sting.mp3",.7,6,false))sfx("sting")})}else sfx("sting")}
 function enterRound(){const p=cur();S.stage="rintro";stopTimer();sting();const last=S.ri===S.plan.length-1&&S.plan.length>2;say(last&&Math.random()<.5?"last":p.type,700);music(p.type);save();render()}
-function roundGo(){const p=cur();S.stage=p.type;if(p.type==="board"){S.turn=Math.random()<.5?0:1;p.first=S.turn}if(p.type==="buzzer"){p.b={stage:"ready",excl:null}}if(p.type==="acting"){p.first=Math.random()<.5?0:1;acInit()}if(p.type==="secret"){p.first=Math.random()<.5?0:1;scInit()}if(p.type==="top10")t10Init();save();render()}
+function roundGo(){const p=cur();S.stage=p.type;if(p.type==="board"){S.turn=Math.random()<.5?0:1;p.first=S.turn}if(p.type==="buzzer"){p.b={stage:"ready",excl:null}}if(["acting","hum","mix"].includes(p.type)){p.first=Math.random()<.5?0:1;acInit()}if(p.type==="secret"){p.first=Math.random()<.5?0:1;scInit()}if(p.type==="top10")t10Init();save();render()}
 function endRound(){stopTimer();S.stage="rend";music(cur().type);sfx("cheer","m");save();render()}
 function nextRound(){if(S.ri<S.plan.length-1){S.ri++;enterRound()}else{S.stage="end";S.endv={i:0,play:true,win:false};stopTimer();music("end");sfx("drum");save();render()}}
 
@@ -1167,7 +1170,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!
  case"unlock":unlock();break;
  case"opt":c[d.k]=!c[d.k];if(d.k==="music"&&!c.music)stopMusic();render();save();break;
  case"setupMusic":c.music=!c.music;if(!c.music)stopMusic();else{unlock();music("setup")}save();render();break;
- case"rtog":c.rounds[+d.i].on=!c.rounds[+d.i].on;render();break;
+ case"rtog":{const r=c.rounds[+d.i];r.on=!r.on;if(r.on&&r.type==="mix")c.rounds.forEach(x=>{if(x.type==="acting"||x.type==="hum")x.on=false});if(r.on&&(r.type==="acting"||r.type==="hum"))c.rounds.forEach(x=>{if(x.type==="mix")x.on=false})}save();render();break;
  case"night":chooseNight(+d.id);sfx("pick");save();render();break;
  case"logo":{const tm=c.teams[+d.t];const old=tm.name.trim();tm.logo=d.e;if(!old||LOGOS.some(x=>x[1]===old)||["النسور","الصقور","الأسود"].includes(old))tm.name=(LOGOS.find(x=>x[0]===d.e)||[,old])[1];save();render();break}
  case"theme":{const t=c.themes||(c.themes=[]);const i=t.indexOf(d.k);i>=0?t.splice(i,1):t.push(d.k);save();render();break}
@@ -1175,7 +1178,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!
  case"themeNone":c.themes=[];save();render();break;
  case"resetAsk":S.modal=mReset;render();break;
  case"resetYes":resetPlayed();S.modal=null;render();break;
- case"preset":c.rounds.forEach(r=>r.on=d.p==="full"||["board","buzzer","secret"].includes(r.type));if(d.p==="quick"){c.rounds.find(r=>r.type==="buzzer").n=6;c.rounds.find(r=>r.type==="secret").n=6;c.rounds.find(r=>r.type==="board").ncat=4}render();break;
+ case"preset":c.rounds.forEach(r=>r.on=d.p==="full"?r.type!=="mix":["board","buzzer","secret"].includes(r.type));if(d.p==="quick"){c.rounds.find(r=>r.type==="buzzer").n=6;c.rounds.find(r=>r.type==="secret").n=6;c.rounds.find(r=>r.type==="board").ncat=4}render();break;
  case"cat":{const br=c.rounds.find(r=>r.type==="board");const i=br.cats.indexOf(d.id);i>=0?br.cats.splice(i,1):br.cats.push(d.id);save();render();break}
  case"randcats":{const br=c.rounds.find(r=>r.type==="board");br.cats=pickBoardCats(br.ncat||6);save();render();break}
  case"clrcats":c.rounds.find(r=>r.type==="board").cats=[];render();break;
