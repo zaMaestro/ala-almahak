@@ -1,0 +1,53 @@
+Audio credits — «عَلَى المَحَكّ» round music & sound effects (generated 2026-12-25)
+==============================================================================
+
+All NEW files in music/ and sfx/ listed below were composed/programmed from scratch
+for this game (MIDI written in Python, rendered offline with FluidSynth) or synthesized
+with numpy/scipy. No third-party recordings or melodies were used, except where noted
+(crowd cheer layers derived from the game's own existing sfx/cheer.mp3).
+
+Instrument samples
+------------------
+GeneralUser GS v2.0.3 SoundFont by S. Christian Collins
+  Source:  https://github.com/mrbumpy409/GeneralUser-GS  (GeneralUser-GS.sf2)
+  Web:     https://www.schristiancollins.com/generaluser
+  License: GeneralUser GS License v2.0 — "You may use GeneralUser GS without restriction
+           for your own music creation, private or commercial." Samples inherit rights
+           that allow full use in music production.
+
+Software
+--------
+FluidSynth 2.3 (libfluidsynth, LGPL-2.1) via pyfluidsynth (LGPL) — offline rendering
+mido (MIT), numpy/scipy (BSD) — sequencing, synthesis (claps, whooshes, formant crowd voices)
+FFmpeg + LAME (LGPL) — EBU R128 loudness measurement and MP3 encoding
+
+Derived material
+----------------
+sfx/clap-m-*.mp3 and sfx/cheer-l-*.mp3 contain short segments of the game's existing
+sfx/cheer.mp3 (cut, re-pitched, layered, re-faded) mixed with synthesized applause and
+synthesized finger-whistles. Same origin/licence as that original file.
+sfx/aww-*.mp3 = synthesized formant "crowd" voices + GeneralUser GS "Voice Oohs" choir.
+
+Files
+-----
+music/board2.mp3        board round        F major, 118 BPM, funk/game-show (brass, synth-brass hook, alto sax, slap-ish finger bass, EP, funk guitar)  65.1 s loop
+music/buzzer.mp3        buzzer round       C minor, 140 BPM, 16th synth-bass ostinato, wood-block tick-tock, pizzicato, tremolo strings, taiko, rising build  48.0 s loop
+music/acting.mp3        charades round     Bb major, 104 BPM swing, tuba oom-pah, marimba/xylophone, bassoon, clarinet, ukulele, brushes, trombone slides  55.4 s loop
+music/secret.mp3        secret/4-choice    E minor/phrygian, 80 BPM, mystery pad, sub bass, celesta echoes, bowed glass, flute, soft shaker  48.0 s loop
+music/top10.mp3         top-10 list        D Hijaz, 112 BPM, maqsum darbuka (congas/bongos), riq (tambourine), nylon-guitar "oud", strings, accordion, dulcimer "qanun", ney-like flute  60.0 s loop
+music/end.mp3           end-of-game stats  D major, 96 BPM, piano, steel guitar, strings, horns, glockenspiel, room kit  80.0 s loop
+music/think-buzzer.mp3  30 s bed           A minor, 120 BPM, clock tick-tock, heartbeat kick, low pulse, semitone string tension
+music/think-secret.mp3  30 s bed           E minor waltz 3/4, 90 BPM, music box, harp, halo pad, soft clock tick
+music/think-top10.mp3   30 s bed           D Hijaz, 112 BPM, soft darbuka, finger-cymbal tick, oud/qanun phrases, drone
+music/intro-sting.mp3   4.6 s fanfare      timpani roll + harp gliss -> brass triplet -> C-major tutti + orchestra hit + cymbal
+sfx/clap-s-1..4         small polite applause (3–6 synthesized people), quieter (-22 LUFS)
+sfx/clap-m-1..3         medium applause (~17–23 people) + crowd "yeah" burst (-19.5 LUFS)
+sfx/cheer-l-1..3        big crowd cheer: 45-person applause + layered cheer + whistles, natural fade (-17 LUFS)
+sfx/aww-1..3            crowd "awww" (falling) / "oooh" (rise-fall) / "ohhh" groan (-20 LUFS)
+sfx/whoosh-1..2         swept-noise swoosh (L->R rising / R->L falling)
+sfx/drum-1..2           snare roll -> crash+kick / timpani roll -> timpani+orchestra hit+cymbal
+sfx/ding-1..2           glockenspiel+celesta chime / two-note rising chime
+sfx/buzz-wrong-1        playful "bwah-bwaaah" muted trumpet + bassoon with downward bend
+
+Generation scripts: music/_src/ (engine.py, songs1.py, songs2.py, sfx.py, run.py, qc.py).
+They expect the soundfont at /tmp/dl/sf/GeneralUser-GS/GeneralUser-GS.sf2 (re-clone from GitHub).
