@@ -608,7 +608,7 @@ input#t10in.heard{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.35
 <div id="bgfx"><i></i><i></i><i></i></div><div id="app"></div>
 <button id="sndpill" class="btn pri" data-a="unlock">🔊 اضغط هون لتشغيل الصوت</button>
 <canvas id="fx"></canvas>
-<script src="bank.js?v=5"></script>
+<script src="bank.js?v=6"></script>
 <script>
 "use strict";
 /* ================= utils ================= */
@@ -890,7 +890,7 @@ function vBoard(){const p=cur();if(p.q)return vBoardQ();const cats=bcats();const
 /* ===== clean question layout: corner badge · framed card · actions at the bottom ===== */
 function qbadge(t,extra){return t==null?"":`<div class="qbadge"><i class="dot ${TL[t]}"></i>${esc(tlogo(t))} ${esc(T(t).name)}${extra?`<small>${extra}</small>`:""}</div>`}
 function qscreen(o){return`<div class="stage qs ${o.cls||""}"><div class="qtop"><div>${o.badge||""}</div><div class="qinfo">${o.info||""}</div></div><div class="qmain">${o.main||""}</div><div class="qbot">${o.bot||""}</div></div>`}
-function qcard(q,o={}){const wi=o.noimg?[]:withQImgs(q);return`<div class="qframe ${wi.length?"wimg":""} ${o.small?"small":""}"><div class="qct"><div class="qtext">${esc(q.q)}</div>${o.extra||""}</div>${wi.length?`<div class="media">${wi.map(i=>imgHTML(i)).join("")}</div>`:""}</div>`}
+function qcard(q,o={}){const wi=o.noimg?[]:withQImgs(q);return`<div class="qframe ${wi.length?"wimg":""} ${o.small?"small":""}"><div class="qct">${q.ayahQ&&q.ayah&&!o.small?`<div class="ayah" style="margin:0 auto .5em;max-width:100%">${esc(q.ayah)}<small>${esc(q.ayahRef||"")}</small></div>`:""}<div class="qtext">${esc(q.q)}</div>${o.extra||""}</div>${wi.length?`<div class="media">${wi.map(i=>imgHTML(i)).join("")}</div>`:""}</div>`}
 function anscard(q,ans){const med=mediaHTML(q);return`<div class="acard pop"><div class="acol"><div class="ans">${esc(ans)}</div>${q.x?`<div class="xp">${esc(q.x)}</div>`:""}${q.t?`<div class="xp trap">🪤 ${esc(q.t)}</div>`:""}</div>${med?`<div class="revm">${med}</div>`:""}</div>`}
 function vBoardQ(){const p=cur(),q=p.q,cat=bcats()[q.ci],Q=cat.q[q.r];const v=q.hint?BV[q.r]/2:BV[q.r];
  const info=`<span class="chipi">${cat.emoji||""} ${esc(cat.n)}</span><span class="chipi pts">${AR(v)} نقطة</span>`;
