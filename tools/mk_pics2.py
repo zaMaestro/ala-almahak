@@ -23,6 +23,8 @@ for t in {t for _,t in Q}:
     if not pool[t]: print("EMPTY POOL",t); pool[t]=pool["culture"]
 st=collections.Counter(); pk=lambda p,s:p[int(hashlib.md5(s.encode()).hexdigest(),16)%len(p)]
 for i,(q,t) in enumerate(Q):
+    im=q.get("img"); src=im.get("src","") if isinstance(im,dict) else ""
+    if src and not src.startswith("http") and not __import__("os").path.exists("/home/claude/ala-almahak/public/"+src): print("missing",src); q.pop("img")
     if q.get("img"): st["had"]+=1; continue
     f=M.get(str(i)); st["photo" if f else "pool"]+=1; q["img"]={"src":url(f or pk(pool[t],q["q"])),"cap":"","withQ":False}
 for n,s in enumerate(B["sahrat"]):
