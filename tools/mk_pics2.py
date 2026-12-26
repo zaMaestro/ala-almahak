@@ -36,6 +36,10 @@ for n,s in enumerate(B["sahrat"]):
                 if w.get("img"): continue
                 f=M.get(f"{'w' if kind=='acting' else 'h'}{s['id']}.{ri}.{i}"); st[kind+(" photo" if f else " pool")]+=1
                 w["img"]={"src":url(f or pk(hum if kind=="hum" else pool.get(r.get("theme")) or pool["culture"],w["w"]))}
+HF=dict(l.rstrip("\n").split("|",1) for l in open("/home/claude/game2/hl_files.txt"))
+for l,q,a,x,t,w in json.load(open("/home/claude/game2/hl.json")):
+    if w not in HF: st["hard pool"]+=1
+    it=dict(q=q,a=a,x=x,theme=t,lvl=3,img={"src":url(HF.get(w) or pk(pool[t],q)),"cap":"","withQ":False}); B["letters"][l].append(it); Q.append((it,t)); st["hard"]+=1
 B["backdrops"]={t:url(p[0],1280) for t,p in pool.items()}; B["thumbs"]={t:url(p[-1],330) for t,p in pool.items()}
 L[0]="window.BANK2="+json.dumps(B,ensure_ascii=False)+";"; open(P,"w").write("\n".join(L)); print(st,{t:len(p) for t,p in pool.items()},len(hum)); print(len(L[0]))
 json.dump(sorted({x["img"]["src"] for x,_ in Q}|{w["img"]["src"] for s in B["sahrat"] for k in("acting","hum") for r in s[k]["rounds"] for w in r["words"]}|set(B["backdrops"].values())|set(B["thumbs"].values())),open("/tmp/urls.json","w"))
