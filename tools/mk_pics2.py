@@ -1,10 +1,10 @@
 # apply pics_map.txt (key list|Commons file) to bank.js in place; run after mk_round3.py
 import json,hashlib,urllib.parse as U,collections
-P="/home/claude/ala-almahak/public/bank.js"; L=open(P).read().split("\n"); B=json.loads(L[0][13:].rstrip().rstrip(";"))
+P="/home/claude/ala-almahak/public/bank.js"; L=open("/home/claude/game2/bank_nopics.js").read().split("\n"); B=json.loads(L[0][13:].rstrip().rstrip(";"))
 def url(f,w=500):
     h=hashlib.md5(f.encode()).hexdigest(); q=U.quote(f,safe="()!,*:@-_.~'"); return f"https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{q}/{w}px-{q}"+(".png" if f.lower().endswith(".svg") else "")
 M={}
-for l in open("/home/claude/game2/pics_map.txt").read().split("\n"):
+for l in (open("/home/claude/game2/pics.txt").read()+"\n"+open("/home/claude/game2/pics2.txt").read()).split("\n"):
     if "|" in l:
         k,f=l.split("|",1)
         for x in k.split(","): M[x]=f.strip()
@@ -18,9 +18,11 @@ old=json.load(open("/tmp/allq.json")); assert len(Q)==len(old) and all(a[0]["q"]
 pool=collections.defaultdict(list); hum=[]
 for k,f in M.items():
     if k[:2]=="b.": pool[k.split(".")[1]].append(f)
-    if k[:2]=="h.": hum.append(f)
+    if k.startswith("h."): hum.append(f)
 for t in {t for _,t in Q}: 
     if not pool[t]: print("EMPTY POOL",t); pool[t]=pool["culture"]
+for l in open("/home/claude/game2/ext.tsv"):
+    a,b=l.rstrip("\n").split("\t"); Q[int(a)][0]["x"]=b
 st=collections.Counter(); pk=lambda p,s:p[int(hashlib.md5(s.encode()).hexdigest(),16)%len(p)]
 for i,(q,t) in enumerate(Q):
     im=q.get("img"); src=im.get("src","") if isinstance(im,dict) else ""
@@ -32,7 +34,7 @@ for n,s in enumerate(B["sahrat"]):
         for ri,r in enumerate(s[kind]["rounds"]):
             for i,w in enumerate(r["words"]):
                 if w.get("img"): continue
-                f=M.get(f"w{s['id']}.{ri}.{i}") if kind=="acting" else None; st[kind+(" photo" if f else " pool")]+=1
+                f=M.get(f"{'w' if kind=='acting' else 'h'}{s['id']}.{ri}.{i}"); st[kind+(" photo" if f else " pool")]+=1
                 w["img"]={"src":url(f or pk(hum if kind=="hum" else pool.get(r.get("theme")) or pool["culture"],w["w"]))}
 B["backdrops"]={t:url(p[0],1280) for t,p in pool.items()}; B["thumbs"]={t:url(p[-1],330) for t,p in pool.items()}
 L[0]="window.BANK2="+json.dumps(B,ensure_ascii=False)+";"; open(P,"w").write("\n".join(L)); print(st,{t:len(p) for t,p in pool.items()},len(hum)); print(len(L[0]))
